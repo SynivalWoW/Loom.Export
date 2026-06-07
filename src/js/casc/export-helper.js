@@ -212,6 +212,15 @@ class ExportHelper {
 
 		this.isFinished = true;
 		core.view.isBusy--;
+
+		// OnExportComplete hook: lets the retroport batch pipeline (or any listener) react to a
+		// finished export without touching the interactive flow.
+		core.events.emit('export-complete', {
+			succeeded: this.succeeded,
+			failed: this.failed,
+			count: this.count,
+			lastItem: this.lastItem,
+		});
 	}
 
 	/**

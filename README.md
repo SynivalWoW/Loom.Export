@@ -22,6 +22,28 @@ wow.export is the number one export toolkit for World of Warcraft, providing too
 - Preview and export all in-game font files.
 - And much much more!
 
+## Loom retroport batch pipeline (additive)
+
+This Loom fork adds a head-less batch path for retroporting, on top of the existing exporter
+(the interactive GUI flow is untouched):
+
+- `src/js/casc/retroport-filter.js` — restricts targeted discovery to M2/SKIN/BLP/ANIM assets.
+- `src/js/casc/retroport-batch.js` — `runManifestQueue(manifest_queue.json)` exports each model
+  **and all of its dependencies into one folder per model** (`To Convert/<Category>/<ModelName>/`)
+  by forcing `enableSharedChildren = false`, then writes an augmented `<ModelName>.loom.json`
+  naming the **entry** `.m2` the converter must read first plus every dependency file, and an
+  aggregated `To Convert/loom_export_index.json`. Each finished folder can be handed to the
+  Python `loom_orchestrator.py`.
+- `ExportHelper.finish()` now emits a generic `export-complete` event (the OnExportComplete hook).
+
+`manifest_queue.json` shape:
+
+```json
+{ "entries": [ { "fileDataID": 1001, "category": "Druid", "modelName": "WindsaberCat" } ] }
+```
+
+Tests (no game install required): `npm test` (Node's built-in runner, fakes the CASC/exporter).
+
 ## Installing
 To install wow.export, navigate to the [site](https://www.kruithne.net/wow.export/) and download the latest version. That's it!
 
